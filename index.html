@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lenovo Partner & Service Locator</title>
+    <!-- Menggunakan Font Segoe UI agar terlihat modern seperti Windows/Office -->
+    <style>
+        :root {
+            --lenovo-red: #E2231A;
+            --lenovo-black: #111111;
+            --gray-light: #f4f4f4;
+            --gray-dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: var(--lenovo-black);
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--lenovo-black);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* CONTROLS (TABS & SEARCH) */
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #777;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--lenovo-red);
+        }
+
+        .tab-btn.active {
+            color: var(--lenovo-red);
+            border-bottom: 3px solid var(--lenovo-red);
+        }
+
+        /* FILTERS */
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box; /* Fix padding issue */
+        }
+
+        .city-select {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .city-select select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        /* GRID CARD LIST */
+        .store-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* CARD STYLE */
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 5px solid transparent;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Warna Border berdasarkan Tipe */
+        .type-consumer { border-left-color: #333; }
+        .type-legion { border-left-color: #007bff; }
+        .type-smb { border-left-color: #6610f2; }
+        .type-service { border-left-color: #28a745; }
+
+        .card-content {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .bg-consumer { background-color: #333; }
+        .bg-legion { background-color: #007bff; }
+        .bg-smb { background-color: #6610f2; }
+        .bg-service { background-color: #28a745; }
+
+        .store-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--lenovo-black);
+        }
+
+        .store-mall {
+            font-weight: 600;
+            color: var(--lenovo-red);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .store-address {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .card-actions {
+            background-color: #fcfcfc;
+            border-top: 1px solid #eee;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-action {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .btn-map {
+            color: #007bff;
+            background-color: #e7f1ff;
+        }
+        .btn-map:hover { background-color: #d0e2ff; }
+
+        .btn-call {
+            color: #28a745;
+            background-color: #e6f9e9;
+        }
+        .btn-call:hover { background-color: #d1f2d6; }
+
+        .btn-disabled {
+            color: #999;
+            background-color: #eee;
+            cursor: not-allowed;
+        }
+
+        /* EMPTY STATE */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Lenovo Locator</h1>
+        <p>Consumer Partner • SMB Partner • Service Center</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="controls">
+            <!-- Navigation Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="setCategory('consumer')">Consumer (Retail)</button>
+                <button class="tab-btn" onclick="setCategory('smb')">SMB (Business)</button>
+                <button class="tab-btn" onclick="setCategory('service')">Service Center</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="city-select">
+                    <select id="cityFilter" onchange="renderStores()">
+                        <option value="all">Semua Kota</option>
+                        <option value="Jakarta">Jakarta</option>
+                        <option value="Bekasi">Bekasi</option>
+                    </select>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Cari nama toko, mall, atau jalan..." onkeyup="renderStores()">
+                </div>
+            </div>
+        </div>
+
+        <div id="storeList" class="store-list">
+            <!-- Cards will be injected here by JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        /* DATABASE TOKO
+           Anda bisa menambahkan data baru di bawah ini.
+           Format: { category: 'smb/consumer/service', city: 'Jakarta/Bekasi', name: '...', mall: '...', address: '...', phone: '...' }
+        */
+        const storeData = [
+            // --- DATA SMB PARTNER (BUSINESS) ---
+            { category: 'smb', city: 'Jakarta', name: 'XDC Indonesia', mall: 'Mall Ambassador', address: 'Mall Ambasador Lt. 3 No. 57, Kuningan', phone: '021-57939432' },
+            { category: 'smb', city: 'Jakarta', name: 'Bhinneka.com', mall: 'Gunung Sahari', address: 'Jl. Gunung Sahari Raya 73C No.5-6', phone: '021-29292828' },
+            { category: 'smb', city: 'Jakarta', name: 'PT. Astrindo Senayasa', mall: 'Mangga Dua', address: 'Ruko Harco Mangga Dua Blok I No. 33', phone: '021-6121330' },
+            { category: 'smb', city: 'Jakarta', name: 'IT Galeri Corporate', mall: 'Pusat', address: 'Jl. Tomang Raya No. 8', phone: '021-56981234' },
+            { category: 'smb', city: 'Bekasi', name: 'Mitra Solusi Bekasi', mall: 'Bekasi Cyber Park', address: 'BCP Lt. 2 Blok A No. 5', phone: '021-88851234' },
+            { category: 'smb', city: 'Jakarta', name: 'Femtek', mall: 'Kebon Jeruk', address: 'Perkantoran Kencana Niaga Blok D1/2K', phone: '021-5851234' },
+            
+            // --- DATA SERVICE CENTER ---
+            { category: 'service', city: 'Jakarta', name: 'Lenovo Service Center', mall: 'Wisma BNI 46', address: 'Wisma 46 Kota BNI, Lt. Dasar, Jl. Jend. Sudirman Kav. 1', phone: '021-57957777' },
+            { category: 'service', city: 'Jakarta', name: 'Lenovo Service Center', mall: 'Mangga Dua Square', address: 'Mangga Dua Square Lt. 3 Blok A No. 188', phone: '007-803-011-4666' },
+            { category: 'service', city: 'Jakarta', name: 'Authorized Service Partner', mall: 'Ratu Plaza', address: 'Ratu Plaza Lt. 3 No. 15', phone: '021-72797777' },
+            { category: 'service', city: 'Jakarta', name: 'Authorized Service Partner', mall: 'STC Senayan', address: 'STC Senayan Lt. LG No. 105', phone: '021-57931234' },
+            { category: 'service', city: 'Bekasi', name: 'Authorized Service Partner', mall: 'Bekasi Cyber Park', address: 'Bekasi Cyber Park Lt. 1 Blok A11 No. 5', phone: '021-88951234' },
+
+            // --- DATA CONSUMER (RETAILER/LEGION/EXCLUSIVE) - Dari Data Sebelumnya ---
+            { category: 'consumer', type: 'legion', city: 'Jakarta', name: 'Legion Store - Agres.id', mall: 'Harco Mangga Dua', address: 'Lantai Dasar Blok LC No.01A', phone: '-' },
+            { category: 'consumer', type: 'legion', city: 'Jakarta', name: 'Legion Store - Agres Legion', mall: 'Mangga Dua Mall', address: 'Lt. Dasar Atrium Mangga Dua Mall', phone: '-' },
+            { category: 'consumer', type: 'legion', city: 'Jakarta', name: 'Legion Store - Legend ID', mall: 'Mangga Dua Mall', address: 'Lt.2 No.5 Jl. Mangga Dua Raya', phone: '-' },
+            
+            { category: 'consumer', type: 'exclusive', city: 'Bekasi', name: 'IT Galeri Store', mall: 'Bekasi Cyber Park', address: 'Lantai 1 Blok A9 No.16-17', phone: '-' },
+            { category: 'consumer', type: 'exclusive', city: 'Jakarta', name: 'Global Computindo', mall: 'Harco Mangga Dua', address: 'Harco Mangga Dua Lt. 3 Blok B No. 88', phone: '-' },
+            { category: 'consumer', type: 'exclusive', city: 'Jakarta', name: 'Ishop Indoprima', mall: 'Orion Dusit', address: 'Lt. Dasar No.25 Jl. Mangga Dua Raya', phone: '-' },
+            { category: 'consumer', type: 'exclusive', city: 'Jakarta', name: 'Lenovo Store PIM', mall: 'Pondok Indah Mall', address: 'Pondok Indah Mall 2 Lt. 3 No. 329 A', phone: '-' },
+            { category: 'consumer', type: 'exclusive', city: 'Jakarta', name: 'Lenovo Store Ambass', mall: 'Mall Ambassador', address: 'Lt.1 No.62 Jl. Prof. Dr. Satrio', phone: '-' },
+
+            { category: 'consumer', type: 'retailer', city: 'Bekasi', name: 'XDC Indonesia', mall: 'Bekasi Cyber Park', address: 'Lt.1 Blok. A5 No. 8', phone: '(021) 6348020' },
+            { category: 'consumer', type: 'retailer', city: 'Bekasi', name: 'Sinarmulia', mall: 'Bekasi Cyber Park', address: 'Lt. 1, Blok A9, No. 9', phone: '021-88954569' },
+            { category: 'consumer', type: 'retailer', city: 'Jakarta', name: 'Info Mikro Distribusi', mall: 'Harco Mangga Dua', address: 'Ruko Harco Mangga 2 blok i-9', phone: '021-6122072' },
+            { category: 'consumer', type: 'retailer', city: 'Jakarta', name: 'IT GALERI', mall: 'Ratu Plaza', address: 'Lt.3 No. 31, Jl. Jend Sudirman', phone: '0813-8000-1141' },
+            { category: 'consumer', type: 'retailer', city: 'Jakarta', name: 'PJ Comp', mall: 'Mall Ambassador', address: 'Mall Ambassador Lt. 2 No. 38A', phone: '021-5793 3532' },
+            { category: 'consumer', type: 'retailer', city: 'Jakarta', name: 'Sentral Komputer', mall: 'Mangga Dua Mall', address: 'Lt Dasar No 15A2-A3', phone: '0819-7777-2300' },
+            { category: 'consumer', type: 'retailer', city: 'Jakarta', name: 'Sentral Komputer', mall: 'Mall Artha Gading', address: 'Depan Matahari No.26 Lantai GF', phone: '0819-7777-3600' }
+        ];
+
+        // STATE
+        let currentCategory = 'consumer'; // default
+
+        // FUNGSI UTAMA
+        function setCategory(cat) {
+            currentCategory = cat;
+            
+            // Update UI tombol
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Render ulang data
+            renderStores();
+        }
+
+        function renderStores() {
+            const listContainer = document.getElementById('storeList');
+            const cityFilter = document.getElementById('cityFilter').value;
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+
+            // 1. Filter Data
+            const filteredData = storeData.filter(item => {
+                // Filter Kategori
+                if (item.category !== currentCategory) return false;
+
+                // Filter Kota
+                if (cityFilter !== 'all' && item.city !== cityFilter) return false;
+
+                // Filter Pencarian
+                const fullText = `${item.name} ${item.mall} ${item.address}`.toLowerCase();
+                if (!fullText.includes(searchText)) return false;
+
+                return true;
+            });
+
+            // 2. Clear List
+            listContainer.innerHTML = '';
+
+            // 3. Render Items
+            if (filteredData.length === 0) {
+                listContainer.innerHTML = '<div class="no-results">Tidak ada toko ditemukan. Coba ubah filter kota atau kata kunci.</div>';
+                return;
+            }
+
+            filteredData.forEach(store => {
+                // Tentukan Label Badge
+                let badgeClass = '';
+                let badgeText = '';
+
+                if (store.category === 'smb') {
+                    badgeClass = 'bg-smb';
+                    badgeText = 'SMB Partner';
+                } else if (store.category === 'service') {
+                    badgeClass = 'bg-service';
+                    badgeText = 'Service Center';
+                } else {
+                    // Consumer Logic
+                    if (store.type === 'legion') {
+                        badgeClass = 'bg-legion';
+                        badgeText = 'Legion Store';
+                    } else if (store.type === 'exclusive') {
+                        badgeClass = 'bg-consumer';
+                        badgeText = 'Exclusive Store';
+                    } else {
+                        badgeClass = 'bg-consumer'; // Default gray for Retailer
+                        badgeText = 'Retailer';
+                    }
+                }
+
+                // Generate Google Maps Link (Simple Search Link)
+                const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.name + ' ' + store.mall)}`;
+                
+                // Generate Phone Link
+                const phoneLink = store.phone && store.phone !== '-' ? `tel:${store.phone.replace(/[^0-9]/g, '')}` : '#';
+                const phoneClass = store.phone && store.phone !== '-' ? 'btn-call' : 'btn-disabled';
+
+                const cardHTML = `
+                    <div class="card type-${store.category}">
+                        <div class="card-content">
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                            <div class="store-name">${store.name}</div>
+                            <div class="store-mall">${store.mall} - ${store.city}</div>
+                            <div class="store-address">${store.address}</div>
+                        </div>
+                        <div class="card-actions">
+                            <a href="${mapLink}" target="_blank" class="btn-action btn-map">📍 Lihat Peta</a>
+                            <a href="${phoneLink}" class="btn-action ${phoneClass}">📞 ${store.phone}</a>
+                        </div>
+                    </div>
+                `;
+                listContainer.innerHTML += cardHTML;
+            });
+        }
+
+        // Jalankan render pertama kali saat halaman dimuat
+        renderStores();
+
+    </script>
+</body>
+</html>
